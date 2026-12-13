@@ -4,6 +4,11 @@ name: Rebuild Static Site
 on:
   workflow_dispatch:
 
+# 예약 발행과 수동 반영이 겹쳐도 push가 충돌하지 않도록 한 번에 하나씩 실행한다.
+concurrency:
+  group: rebuild-site
+  cancel-in-progress: false
+
 permissions:
   contents: write   # 워크플로우가 index.html 커밋·푸시할 권한
 
@@ -12,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # 대기하던 실행도 직전 실행이 push한 최신 커밋에서 시작
 
       - uses: actions/setup-node@v4
         with:
